@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Book a Call | Ayush AI Automation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ========== THEME TOGGLE ========== */
+  .theme-toggle-wrap {
+    position: fixed;
+    top: 1.2rem;
+    right: 1.5rem;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: #ffffff;
+    border: 1px solid #d1cdc7;
+    border-radius: 999px;
+    padding: 0.45rem 0.9rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  .theme-icon {
+    font-size: 1rem;
+    line-height: 1;
+    transition: opacity 0.3s;
+  }
+
+  .theme-icon.sun  { color: #888; }
+  .theme-icon.moon { color: #555; }
+
+  /* The pill track */
+  .toggle-track {
+    width: 44px;
+    height: 24px;
+    background: #e0dcd6;
+    border-radius: 999px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.12);
+  }
+
+  /* The white knob */
+  .toggle-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  /* DARK MODE — body.dark applied via JS */
+  body.dark .theme-toggle-wrap {
+    background: #1a1a1a;
+    border-color: #333;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  }
+
+  body.dark .toggle-track { background: #444; }
+  body.dark .toggle-knob  { transform: translateX(20px); background: #f0ede8; }
+  body.dark .theme-icon.sun  { color: #888; }
+  body.dark .theme-icon.moon { color: #ccc; }
+
+  /* ========== DARK MODE OVERRIDES ========== */
+  body.dark {
+    background: #0a0f1e;
+  }
+
+  body.dark::before {
+    background-image:
+      linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px);
+  }
+
+  body.dark .card {
+    background: #111827;
+    border-color: rgba(99,102,241,0.25);
+    box-shadow: 0 0 0 1px rgba(99,102,241,0.1), 0 25px 60px rgba(0,0,0,0.6);
+  }
+
+  body.dark .robot-icon {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    box-shadow: 0 8px 24px rgba(99,102,241,0.4);
+  }
+
+  body.dark .header h1          { color: #f1f5f9; }
+  body.dark .header .subtitle   { background: rgba(99,102,241,0.12); border-color: rgba(99,102,241,0.25); color: #a5b4fc; }
+  body.dark .header .desc       { color: #94a3b8; }
+  body.dark .divider            { background: linear-gradient(90deg, transparent, rgba(99,102,241,0.3), transparent); }
+  body.dark .section-label      { color: #64748b; }
+
+  body.dark input[type="text"],
+  body.dark input[type="email"] {
+    background: rgba(15,23,42,0.8);
+    border-color: rgba(99,102,241,0.2);
+    color: #e2e8f0;
+    box-shadow: none;
+  }
+
+  body.dark input[type="text"]:focus,
+  body.dark input[type="email"]:focus {
+    border-color: rgba(99,102,241,0.6);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+  }
+
+  body.dark input::placeholder   { color: #475569; }
+  body.dark .cal-title           { color: #e2e8f0; }
+  body.dark .cal-nav             { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.25); color: #a5b4fc; }
+  body.dark .cal-nav:hover       { background: rgba(99,102,241,0.3); }
+  body.dark .cal-day-name        { color: #475569; }
+  body.dark .cal-day             { color: #94a3b8; }
+  body.dark .cal-day:hover:not(.disabled):not(.empty) { background: rgba(99,102,241,0.2); color: #c7d2fe; }
+  body.dark .cal-day.today       { color: #a5b4fc; text-decoration: none; }
+  body.dark .cal-day.selected    { background: linear-gradient(135deg,#6366f1,#8b5cf6); color: white; box-shadow: 0 4px 12px rgba(99,102,241,0.4); }
+  body.dark .cal-day.disabled    { color: #1e293b; }
+  body.dark .time-label          { color: #64748b; }
+  body.dark .time-hint           { color: #475569; }
+
+  body.dark .time-slot {
+    background: rgba(15,23,42,0.8);
+    border-color: rgba(99,102,241,0.18);
+    color: #94a3b8;
+    box-shadow: none;
+  }
+
+  body.dark .time-slot:hover     { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.4); color: #c7d2fe; }
+  body.dark .time-slot.selected  { background: linear-gradient(135deg,#6366f1,#8b5cf6); border-color: transparent; color: white; box-shadow: 0 4px 12px rgba(99,102,241,0.35); }
+  body.dark .no-date-msg         { color: #334155; border-color: rgba(99,102,241,0.15); }
+
+  body.dark .btn-submit {
+    background: linear-gradient(135deg,#6366f1,#8b5cf6);
+    box-shadow: 0 4px 20px rgba(99,102,241,0.35);
+  }
+
+  body.dark .btn-submit:hover:not(:disabled) {
+    box-shadow: 0 8px 28px rgba(99,102,241,0.5);
+  }
+
+  body.dark .success-box         { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.25); }
+  body.dark .success-box h3      { color: #6ee7b7; }
+  body.dark .success-box p       { color: #94a3b8; }
+  body.dark .booking-summary     { background: rgba(0,0,0,0.3); border-color: transparent; }
+  body.dark .booking-summary div { color: #cbd5e1; border-bottom-color: rgba(255,255,255,0.05); }
+  body.dark .booking-summary span:first-child { color: #64748b; }
+  body.dark .status-msg.loading  { background: rgba(99,102,241,0.1); color: #a5b4fc; border-color: rgba(99,102,241,0.2); }
+  body.dark .status-msg.error    { background: rgba(239,68,68,0.1); color: #fca5a5; border-color: rgba(239,68,68,0.2); }
+  body.dark .footer-brand        { color: #94a3b8; }
+  body.dark .footer-desc         { color: #475569; }
+
+  /* ========== TRANSITION for smooth switching ========== */
+  body, .card, input, .time-slot, .cal-day, .btn-submit,
+  .toggle-track, .theme-toggle-wrap, .robot-icon {
+    transition: background 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f0ede8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Subtle newspaper texture background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Subtle soft shadow blob top-left */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,0,0,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-right {
+    position: fixed;
+    bottom: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,0,0,0.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* MAIN CARD */
+  .card {
+    position: relative;
+    z-index: 1;
+    background: #ffffff;
+    border: 1px solid #d1cdc7;
+    border-radius: 24px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 480px;
+    box-shadow:
+      0 2px 0 #d1cdc7,
+      0 8px 24px rgba(0,0,0,0.08),
+      0 20px 48px rgba(0,0,0,0.06);
+  }
+
+  /* ROBOT ICON */
+  .robot-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.2rem;
+  }
+
+  .robot-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, #1a1a1a 0%, #3d3d3d 100%);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+    50% { box-shadow: 0 8px 28px rgba(0,0,0,0.32); }
+  }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 1.5rem; }
+
+  .header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111111;
+    margin-bottom: 0.3rem;
+  }
+
+  .header .subtitle {
+    font-size: 0.8rem;
+    color: #333333;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    background: #f0ede8;
+    border: 1px solid #c0bbb4;
+    border-radius: 20px;
+    padding: 0.25rem 0.9rem;
+    display: inline-block;
+    margin-bottom: 0.8rem;
+  }
+
+  .header .desc {
+    font-size: 0.88rem;
+    color: #666666;
+    line-height: 1.6;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #c0bbb4, transparent);
+    margin: 1.2rem 0;
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #888888;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+
+  /* INPUTS */
+  .input-group { margin-bottom: 0.9rem; }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.95rem;
+    pointer-events: none;
+  }
+
+  input[type="text"],
+  input[type="email"] {
+    width: 100%;
+    background: #faf9f7;
+    border: 1px solid #c0bbb4;
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem 0.75rem 2.4rem;
+    color: #111111;
+    font-size: 0.9rem;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus {
+    border-color: #555555;
+    box-shadow: 0 0 0 3px rgba(0,0,0,0.06), inset 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  input::placeholder { color: #aaaaaa; }
+
+  /* CALENDAR */
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.8rem;
+  }
+
+  .cal-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #111111;
+  }
+
+  .cal-nav {
+    background: #f0ede8;
+    border: 1px solid #c0bbb4;
+    border-radius: 8px;
+    color: #333333;
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+    user-select: none;
+  }
+
+  .cal-nav:hover { background: #e0dcd6; }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    margin-bottom: 1rem;
+  }
+
+  .cal-day-name {
+    text-align: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #999999;
+    padding: 0.2rem;
+    letter-spacing: 0.05em;
+  }
+
+  .cal-day {
+    text-align: center;
+    padding: 0.45rem 0.2rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #444444;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .cal-day:hover:not(.disabled):not(.empty) {
+    background: #f0ede8;
+    color: #111111;
+  }
+
+  .cal-day.today {
+    color: #111111;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .cal-day.selected {
+    background: #111111;
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+  }
+
+  .cal-day.disabled {
+    color: #dddddd;
+    cursor: not-allowed;
+  }
+
+  .cal-day.empty { cursor: default; }
+
+  /* TIME SLOTS */
+  .time-label {
+    font-size: 0.78rem;
+    color: #666666;
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .time-hint {
+    font-size: 0.7rem;
+    color: #999999;
+    margin-bottom: 0.8rem;
+  }
+
+  .time-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .time-slot {
+    background: #faf9f7;
+    border: 1px solid #d1cdc7;
+    border-radius: 8px;
+    padding: 0.55rem 0.4rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: #555555;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .time-slot:hover {
+    background: #f0ede8;
+    border-color: #888888;
+    color: #111111;
+  }
+
+  .time-slot.selected {
+    background: #111111;
+    border-color: #111111;
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  }
+
+  .no-date-msg {
+    text-align: center;
+    color: #bbbbbb;
+    font-size: 0.82rem;
+    padding: 1.2rem;
+    border: 1px dashed #d1cdc7;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+  }
+
+  /* SUBMIT BUTTON */
+  .btn-submit {
+    width: 100%;
+    background: #111111;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 0.9rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.18), 0 2px 0 #000000;
+  }
+
+  .btn-submit:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.22), 0 2px 0 #000000;
+    background: #333333;
+  }
+
+  .btn-submit:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* SUCCESS STATE */
+  .success-box {
+    display: none;
+    text-align: center;
+    padding: 1.5rem;
+    background: #f7f6f3;
+    border: 1px solid #c0bbb4;
+    border-radius: 14px;
+    margin-top: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .success-box.show { display: block; }
+
+  .success-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .success-box h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #111111;
+    margin-bottom: 0.3rem;
+  }
+
+  .success-box p {
+    font-size: 0.82rem;
+    color: #666666;
+  }
+
+  .booking-summary {
+    margin-top: 0.8rem;
+    background: #ffffff;
+    border: 1px solid #d1cdc7;
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    text-align: left;
+  }
+
+  .booking-summary div {
+    font-size: 0.8rem;
+    color: #333333;
+    padding: 0.25rem 0;
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 1px solid #f0ede8;
+  }
+
+  .booking-summary div:last-child { border-bottom: none; }
+
+  .booking-summary span:first-child { color: #999999; min-width: 60px; }
+
+  /* STATUS */
+  .status-msg {
+    font-size: 0.8rem;
+    text-align: center;
+    margin-top: 0.7rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+    display: none;
+  }
+
+  .status-msg.loading {
+    display: block;
+    background: #f0ede8;
+    color: #444444;
+    border: 1px solid #c0bbb4;
+  }
+
+  .status-msg.error {
+    display: block;
+    background: #fff0f0;
+    color: #cc0000;
+    border: 1px solid #ffcccc;
+  }
+
+  /* FOOTER */
+  .footer {
+    position: relative;
+    z-index: 1;
+    margin-top: 1.5rem;
+    text-align: center;
+  }
+
+  .footer-brand {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #333333;
+    margin-bottom: 0.2rem;
+  }
+
+  .footer-desc {
+    font-size: 0.72rem;
+    color: #999999;
+    max-width: 320px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-right"></div>
+
+<!-- ☀️ BRIGHTNESS TOGGLE -->
+<div class="theme-toggle-wrap">
+  <span class="theme-icon sun">☀️</span>
+  <div class="toggle-track" onclick="toggleTheme()">
+    <div class="toggle-knob" id="knob"></div>
+  </div>
+  <span class="theme-icon moon">🌙</span>
+</div>
+
+<div class="card">
+
+  <!-- ROBOT ICON -->
+  <div class="robot-wrap">
+    <div class="robot-icon">🤖</div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>AI Assistant</h1>
+    <div class="subtitle">Manages Ayush's Calendar Smartly</div>
+    <p class="desc">Hello! I'm Ayush's AI Assistant. I manage his calendar and can help you book a call at a time that's convenient for both of you.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <p class="section-label" style="margin-bottom:0.8rem;">Help me with the following details:</p>
+
+  <!-- NAME INPUT -->
+  <div class="input-group">
+    <div class="input-wrap">
+      <span class="input-icon">👤</span>
+      <input type="text" id="nameInput" placeholder="Your Name"/>
+    </div>
+  </div>
+
+  <!-- EMAIL INPUT -->
+  <div class="input-group">
+    <div class="input-wrap">
+      <span class="input-icon">✉️</span>
+      <input type="email" id="gmailInput" placeholder="Gmail for Google Meet"/>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- CALENDAR -->
+  <div class="time-label">📅 Select Date &amp; Time:</div>
+  <div class="time-hint">Monday to Friday from 9:00 AM to 6:00 PM IST</div>
+
+  <div class="cal-header">
+    <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+    <span class="cal-title" id="calTitle"></span>
+    <button class="cal-nav" onclick="changeMonth(1)">›</button>
+  </div>
+
+  <div class="cal-grid" id="calGrid"></div>
+
+  <!-- TIME SLOTS -->
+  <div id="timeSection">
+    <div class="section-label">Available Times</div>
+    <div id="timeSlotsWrap">
+      <div class="no-date-msg">← Pick a date first</div>
+    </div>
+  </div>
+
+  <!-- SUBMIT BUTTON -->
+  <button class="btn-submit" id="submitBtn" onclick="submitBooking()">
+    <span>✓</span> Check Availability
+  </button>
+
+  <div class="status-msg" id="statusMsg"></div>
+
+  <!-- SUCCESS BOX -->
+  <div class="success-box" id="successBox">
+    <div class="success-icon">🎉</div>
+    <h3>You're all set!</h3>
+    <p>Ayush's team will reach out shortly.</p>
+    <div class="booking-summary" id="bookingSummary"></div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-brand">Ayush AI Automation</div>
+  <div class="footer-desc">Helping Businesses Work Smarter With AI</div>
+</div>
+
+<script>
+  // ✅ GOOGLE SHEET URL
+  var SHEET_URL = "https://script.google.com/macros/s/AKfycbzUvIFciEAZQoYXcV-zHGsvvj0z4z2w7ypROf2PjW4kq3BqDkbMdE1YV2PEY74IIGjfrw/exec";
+
+  var today = new Date();
+  var currentYear = today.getFullYear();
+  var currentMonth = today.getMonth();
+  var selectedDate = null;
+  var selectedTime = null;
+
+  var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var days = ["Su","Mo","Tu","We","Th","Fr","Sa"];
+
+  var timeSlots = [
+    "9:00 AM","9:30 AM","10:00 AM","10:30 AM",
+    "11:00 AM","11:30 AM","12:00 PM","12:30 PM",
+    "1:00 PM","1:30 PM","2:00 PM","2:30 PM",
+    "3:00 PM","3:30 PM","4:00 PM","4:30 PM",
+    "5:00 PM","5:30 PM"
+  ];
+
+  function renderCalendar() {
+    var title = document.getElementById('calTitle');
+    var grid = document.getElementById('calGrid');
+    title.textContent = months[currentMonth] + " " + currentYear;
+
+    grid.innerHTML = '';
+
+    // Day names
+    days.forEach(function(d) {
+      var el = document.createElement('div');
+      el.className = 'cal-day-name';
+      el.textContent = d;
+      grid.appendChild(el);
+    });
+
+    var firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    var daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+    // Empty cells
+    for (var i = 0; i < firstDay; i++) {
+      var empty = document.createElement('div');
+      empty.className = 'cal-day empty';
+      grid.appendChild(empty);
+    }
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dayEl = document.createElement('div');
+      var date = new Date(currentYear, currentMonth, d);
+      var dow = date.getDay();
+      var isWeekend = (dow === 0 || dow === 6);
+      var isPast = date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+      dayEl.className = 'cal-day';
+      dayEl.textContent = d;
+
+      if (isWeekend || isPast) {
+        dayEl.classList.add('disabled');
+      } else {
+        if (date.toDateString() === today.toDateString()) dayEl.classList.add('today');
+
+        var dateStr = months[currentMonth] + " " + d + ", " + currentYear;
+        if (selectedDate === dateStr) dayEl.classList.add('selected');
+
+        (function(ds, el) {
+          el.onclick = function() {
+            selectedDate = ds;
+            selectedTime = null;
+            renderCalendar();
+            renderTimeSlots();
+          };
+        })(dateStr, dayEl);
+      }
+
+      grid.appendChild(dayEl);
+    }
+  }
+
+  function renderTimeSlots() {
+    var wrap = document.getElementById('timeSlotsWrap');
+    if (!selectedDate) {
+      wrap.innerHTML = '<div class="no-date-msg">← Pick a date first</div>';
+      return;
+    }
+
+    var html = '<div class="time-grid">';
+    timeSlots.forEach(function(slot) {
+      var isSelected = (selectedTime === slot);
+      html += '<div class="time-slot' + (isSelected ? ' selected' : '') + '" onclick="selectTime(\'' + slot + '\')">' + slot + '</div>';
+    });
+    html += '</div>';
+    wrap.innerHTML = html;
+  }
+
+  function selectTime(slot) {
+    selectedTime = slot;
+    renderTimeSlots();
+  }
+
+  function changeMonth(dir) {
+    currentMonth += dir;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    if (currentMonth < 0)  { currentMonth = 11; currentYear--; }
+    renderCalendar();
+  }
+
+  async function submitBooking() {
+    var name  = document.getElementById('nameInput').value.trim();
+    var gmail = document.getElementById('gmailInput').value.trim();
+    var btn   = document.getElementById('submitBtn');
+    var statusMsg = document.getElementById('statusMsg');
+
+    if (!name) { alert("Apna naam likho!"); return; }
+    if (!gmail || !gmail.includes('@')) { alert("Sahi Gmail likho!"); return; }
+    if (!selectedDate) { alert("Date select karo!"); return; }
+    if (!selectedTime) { alert("Time select karo!"); return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span>⏳</span> Booking...';
+    statusMsg.style.display = 'none';
+
+    var bookingData = {
+      name:  name,
+      gmail: gmail,
+      date:  selectedDate,
+      time:  selectedTime
+    };
+
+    try {
+      await fetch(SHEET_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bookingData)
+      });
+
+      // Show success
+      statusMsg.style.display = 'none';
+      var successBox = document.getElementById('successBox');
+      successBox.classList.add('show');
+
+      var summary = document.getElementById('bookingSummary');
+      summary.innerHTML =
+        '<div><span>Name:</span><span>' + name + '</span></div>' +
+        '<div><span>Gmail:</span><span>' + gmail + '</span></div>' +
+        '<div><span>Date:</span><span>' + selectedDate + '</span></div>' +
+        '<div><span>Time:</span><span>' + selectedTime + ' IST</span></div>';
+
+      btn.innerHTML = '<span>✅</span> Booking Confirmed!';
+      btn.style.background = '#2d6a4f';
+      btn.style.boxShadow = '0 4px 14px rgba(0,0,0,0.15)';
+
+    } catch(err) {
+      statusMsg.className = 'status-msg error';
+      statusMsg.textContent = 'Error aaya: ' + err.message;
+      btn.disabled = false;
+      btn.innerHTML = '<span>✓</span> Check Availability';
+    }
+  }
+
+  // ☀️🌙 THEME TOGGLE
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+    localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+  }
+
+  // Load saved preference
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark');
+  }
+
+  // Init
+  renderCalendar();
+  renderTimeSlots();
+</script>
+</body>
+</html>
